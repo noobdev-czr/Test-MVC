@@ -1,0 +1,86 @@
+Install-Package Microsoft.EntityFrameworkCore.SqlServer -Version 8.0.0
+Install-Package Microsoft.EntityFrameworkCore.Tools -Version 8.0.0
+Install-Package Microsoft.VisualStudio.Web.CodeGeneration.Design -Version 8.0.0
+
+dotnet tool install -g dotnet-aspnet-codegenerator
+
+
+
+using System.ComponentModel.DataAnnotations;
+
+namespace FeedbackDemoNet8.Models
+{
+    public class Feedback
+    {
+        public int Id { get; set; }
+
+        [Required]
+        public string FullName { get; set; }
+
+        [Required, EmailAddress]
+        public string Email { get; set; }
+
+        public string ContactNumber { get; set; }
+
+        [Required]
+        public string Comment { get; set; }
+    }
+}
+
+
+
+using Microsoft.EntityFrameworkCore;
+using FeedbackDemoNet8.Data;
+
+var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddControllersWithViews();
+
+// Database connection
+builder.Services.AddDbContext<ApplicationDbContext>(options =>
+    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+
+var app = builder.Build();
+
+app.UseHttpsRedirection();
+app.UseStaticFiles();
+app.UseRouting();
+
+app.MapDefaultControllerRoute();
+
+app.Run();
+
+
+  "ConnectionStrings": {
+    "DefaultConnection": "Server=localhost\\SQLEXPRESS2022;Database=sampletable;User Id=sa;Password=SQLP@ssw0rd;TrustServerCertificate=True"
+  }
+
+
+
+
+dotnet aspnet-codegenerator controller -name FeedbacksController -m FeedbackDemoNet8.Models.Feedback -dc FeedbackDemoNet8.Data.ApplicationDbContext --useDefaultLayout --referenceScriptLibraries
+
+
+
+Add-Migration InitialCreate
+Update-Database
+
+
+using Microsoft.EntityFrameworkCore;
+using System.Collections.Generic;
+using WebApplication1.Models;
+
+namespace WebApplication1.Data
+{
+    public class ApplicationDbContext: DbContext
+    {
+        public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options)
+            : base(options)
+        {
+        }
+
+        public DbSet<Feedback> Feedbacks { get; set; }
+    }
+
+}
+
